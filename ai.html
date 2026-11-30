@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>大同辯論社 AI 陪練教練｜新式奧瑞岡 333 制</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Google Fonts：芫荽體 (Iansui) 搭配 Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Iansui&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- 載入 Marked.js 用於渲染對話中的 Markdown 格式 -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <!-- 載入 Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            iansui: ['"Iansui"', '"Noto Sans TC"', 'sans-serif'],
+            sans: ['"Iansui"', '"Noto Sans TC"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f4f7f5',
+              100: '#e3ebe6',
+              200: '#c7d7cd',
+              300: '#9ebaa9',
+              400: '#729882',
+              500: '#517b64',
+              600: '#3d614e',
+              700: '#314e3f',
+              800: '#293f34',
+              900: '#22342b',
+            },
+            accent: {
+              50: '#fdf8f3',
+              100: '#faeee1',
+              500: '#c87a38',
+              600: '#b36426',
+              700: '#944e1e',
+            },
+            paper: '#faf9f5',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Iansui', 'Noto Sans TC', sans-serif;
+      background-color: #faf9f5;
+      color: #1f2937;
+    }
+
+    /* 自訂捲軸樣式 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Markdown 內容微調 */
+    .prose-debate p {
+      margin-bottom: 0.65rem;
+      line-height: 1.75;
+    }
+    .prose-debate p:last-child {
+      margin-bottom: 0;
+    }
+    .prose-debate ul, .prose-debate ol {
+      margin-left: 1.25rem;
+      margin-bottom: 0.65rem;
+    }
+    .prose-debate ul {
+      list-style-type: disc;
+    }
+    .prose-debate ol {
+      list-style-type: decimal;
+    }
+    .prose-debate li {
+      margin-bottom: 0.3rem;
+      line-height: 1.7;
+    }
+    .prose-debate strong {
+      color: #293f34;
+      font-weight: 700;
+    }
+    .prose-debate blockquote {
+      border-left: 3px solid #729882;
+      padding-left: 0.85rem;
+      color: #4b5563;
+      background-color: rgba(227, 235, 230, 0.4);
+      padding-top: 0.35rem;
+      padding-bottom: 0.35rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+      margin-bottom: 0.65rem;
+    }
+
+    /* 載入動畫點點 */
+    .typing-dot {
+      animation: typingBounce 1.4s infinite ease-in-out both;
+    }
+    .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+    .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+    @keyframes typingBounce {
+      0%, 80%, 100% { transform: scale(0); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
+    /* 計時器警告閃爍 */
+    @keyframes pulseWarning {
+      0%, 100% { background-color: #fef2f2; border-color: #ef4444; color: #b91c1c; }
+      50% { background-color: #fee2e2; border-color: #dc2626; color: #991b1b; }
+    }
+    .timer-urgent {
+      animation: pulseWarning 1.2s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-brand-200 selection:text-brand-900">
+
+  <!-- 全域訊息提示條 (取代 alert) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- 頂部導覽列 -->
+  <header class="bg-white/95 backdrop-blur border-b border-stone-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- 社團品牌識別 -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-brand-700 text-white flex items-center justify-center shadow-sm shrink-0">
+          <i data-lucide="scale" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-bold text-brand-900 tracking-wide">大同辯論社 AI 陪練教練</h1>
+            <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-brand-100 text-brand-800 border border-brand-200">
+              新式奧瑞岡 333 制
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-stone-500">論證訓練・質詢攻防・賽後講評</p>
+        </div>
+      </div>
+
+      <!-- 頂部功能按鈕群 -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <!-- 行動端開啟輔助小抄按鈕 -->
+        <button id="mobile-helper-btn" onclick="toggleMobileDrawer()" class="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">
+          <i data-lucide="timer" class="w-4 h-4"></i>
+          <span>計時與小抄</span>
+        </button>
+
+        <!-- API 金鑰設定按鈕 -->
+        <button onclick="openApiModal()" id="api-status-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium bg-stone-100 text-stone-700 border border-stone-200 hover:bg-stone-200 transition" title="設定 Gemini API 金鑰">
+          <span id="api-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span class="hidden sm:inline">連線設定</span>
+        </button>
+
+        <!-- 匯出戰報 -->
+        <button onclick="exportSession()" id="export-btn" disabled class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium bg-white text-stone-700 border border-stone-300 hover:bg-stone-50 disabled:opacity-40 disabled:cursor-not-allowed transition">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">匯出紀錄</span>
+        </button>
+
+        <!-- 重新設定練習 -->
+        <button onclick="resetPractice()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium bg-brand-50 text-brand-800 border border-brand-200 hover:bg-brand-100 transition">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          <span>重新設定</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主工作區容器 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+    <!-- 左側欄位：練習設定面板 (桌面版佔 3 欄) -->
+    <aside id="setup-panel" class="lg:col-span-3 bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden transition-all">
+      <div class="px-4 py-3.5 bg-brand-800 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-brand-200"></i>
+          <h2 class="font-bold text-base tracking-wide">對練參數設定</h2>
+        </div>
+        <button id="collapse-setup-btn" onclick="toggleSetupCollapse()" class="lg:hidden text-xs bg-brand-700 hover:bg-brand-600 px-2.5 py-1 rounded-lg">
+          收合
+        </button>
+      </div>
+
+      <div id="setup-form-body" class="p-4 space-y-4">
+        <!-- 1. 辯題輸入與快速範本 -->
+        <div>
+          <label for="topic-input" class="block text-sm font-bold text-stone-800 mb-1.5">
+            本次練習辯題 <span class="text-red-500">*</span>
+          </label>
+          <textarea id="topic-input" rows="2" placeholder="請輸入完整辯題，例如：我國高中生上學時間應延後至九點" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-stone-50/60 resize-none"></textarea>
+
+          <div class="mt-2">
+            <span class="block text-xs text-stone-500 mb-1.5">高中社團常見辯題範本（點擊帶入）：</span>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="selectTopicPreset('我國高中生上學時間應延後至九點')" class="text-xs px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-brand-100 hover:text-brand-800 text-stone-700 border border-stone-200 transition text-left">
+                延後九點上學
+              </button>
+              <button type="button" onclick="selectTopicPreset('我國應廢除死刑')" class="text-xs px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-brand-100 hover:text-brand-800 text-stone-700 border border-stone-200 transition text-left">
+                廢除死刑
+              </button>
+              <button type="button" onclick="selectTopicPreset('我國高級中等學校應全面禁止學生在校使用手機')" class="text-xs px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-brand-100 hover:text-brand-800 text-stone-700 border border-stone-200 transition text-left">
+                校園禁用手機
+              </button>
+              <button type="button" onclick="selectTopicPreset('我國應設立電競產業專區並納入體育補助')" class="text-xs px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-brand-100 hover:text-brand-800 text-stone-700 border border-stone-200 transition text-left">
+                設立電競專區
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. 立場選擇 -->
+        <div class="pt-2 border-t border-stone-100">
+          <label class="block text-sm font-bold text-stone-800 mb-2">雙方立場配置</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <span class="block text-xs text-stone-500 mb-1">社員立場</span>
+              <select id="user-side" onchange="syncAiSide()" class="w-full px-2.5 py-2 rounded-xl border border-stone-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="正方" selected>正方</option>
+                <option value="反方">反方</option>
+              </select>
+            </div>
+            <div>
+              <span class="block text-xs text-stone-500 mb-1">AI 教練立場</span>
+              <select id="ai-side" class="w-full px-2.5 py-2 rounded-xl border border-stone-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="反方" selected>反方</option>
+                <option value="正方">正方</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. 練習模式選擇 -->
+        <div class="pt-2 border-t border-stone-100">
+          <label class="block text-sm font-bold text-stone-800 mb-2">練習模式</label>
+          <div class="space-y-2">
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-stone-200 cursor-pointer hover:bg-brand-50/50 transition has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
+              <input type="radio" name="practice-mode" value="完整模擬" checked onchange="toggleSubMode()" class="mt-1 text-brand-600 focus:ring-brand-500">
+              <div>
+                <div class="text-sm font-bold text-stone-800">完整模擬（333 制）</div>
+                <div class="text-xs text-stone-500">依一辯至結辯階段逐步推進，嚴格控制單一環節</div>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-stone-200 cursor-pointer hover:bg-brand-50/50 transition has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
+              <input type="radio" name="practice-mode" value="單項練習" onchange="toggleSubMode()" class="mt-1 text-brand-600 focus:ring-brand-500">
+              <div class="w-full">
+                <div class="text-sm font-bold text-stone-800">單項練習</div>
+                <div class="text-xs text-stone-500 mb-1.5">針對特定環節進行高強度反覆修正</div>
+                <select id="single-skill-type" disabled class="w-full px-2.5 py-1.5 rounded-lg border border-stone-300 text-xs bg-white disabled:bg-stone-100 disabled:text-stone-400">
+                  <option value="申論訓練">申論訓練（架構與立論）</option>
+                  <option value="質詢訓練">質詢訓練（單點突破追問）</option>
+                  <option value="答辯訓練">答辯訓練（防禦與釐清）</option>
+                  <option value="結辯訓練">結辯訓練（戰場收斂與比較）</option>
+                </select>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-stone-200 cursor-pointer hover:bg-brand-50/50 transition has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
+              <input type="radio" name="practice-mode" value="自由攻防" onchange="toggleSubMode()" class="mt-1 text-brand-600 focus:ring-brand-500">
+              <div>
+                <div class="text-sm font-bold text-stone-800">自由攻防</div>
+                <div class="text-xs text-stone-500">不限回合順序，雙方輪流交鋒並即時修正邏輯漏洞</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- 4. 特別賽制補充規則 -->
+        <div class="pt-2 border-t border-stone-100">
+          <label for="custom-rules" class="block text-sm font-bold text-stone-800 mb-1">
+            特別賽制補充規則 <span class="text-xs font-normal text-stone-400">(選填)</span>
+          </label>
+          <textarea id="custom-rules" rows="2" placeholder="例如：限用近五年台灣官方統計數據、或特定盃賽定義規範..." class="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500 bg-stone-50/60 resize-none"></textarea>
+        </div>
+
+        <!-- 開始陪練按鈕 -->
+        <button id="start-btn" onclick="startPractice()" class="w-full py-3 px-4 rounded-xl bg-brand-700 hover:bg-brand-800 active:scale-[0.99] text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition">
+          <i data-lucide="play" class="w-4 h-4"></i>
+          <span>開始實戰陪練</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- 中央欄位：實戰對練區 & 賽後總評報告區 (桌面版佔 6 欄) -->
+    <section class="lg:col-span-6 flex flex-col gap-4">
+
+      <!-- 當前對戰資訊與 333 制階段進度條 (對練啟動後顯示) -->
+      <div id="stage-banner" class="hidden bg-white rounded-2xl border border-stone-200 p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="badge-mode" class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-brand-100 text-brand-800">完整模擬</span>
+              <span id="badge-sides" class="px-2.5 py-0.5 rounded-lg text-xs font-medium bg-amber-100 text-amber-900">社員：正方 vs 教練：反方</span>
+            </div>
+            <h3 id="display-topic" class="text-base font-bold text-stone-900 mt-1.5 leading-snug">辯題載入中...</h3>
+          </div>
+
+          <!-- 完整模擬專用：下一階段推進按鈕 -->
+          <button id="next-stage-btn" onclick="advanceStage()" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-accent-500 hover:bg-accent-600 text-white shadow-sm transition shrink-0">
+            <span>進入下一階段</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <!-- 333 制階段進度條 -->
+        <div id="stage-tracker-wrapper" class="pt-2 border-t border-stone-100">
+          <div class="flex items-center justify-between text-xs text-stone-500 mb-1.5">
+            <span>目前賽制環節：<strong id="current-stage-name" class="text-brand-800">1. 正方一辯申論</strong></span>
+            <span id="stage-counter">1 / 12</span>
+          </div>
+          <div class="w-full h-2 bg-stone-100 rounded-full overflow-hidden">
+            <div id="stage-progress-bar" class="h-full bg-brand-600 transition-all duration-300" style="width: 8.33%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 對話視窗卡片 -->
+      <div id="chat-card" class="bg-white rounded-2xl border border-stone-200 shadow-sm flex flex-col h-[620px] sm:h-[660px] overflow-hidden">
+        <!-- 對話紀錄顯示區 -->
+        <div id="chat-messages" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 bg-stone-50/40">
+          <!-- 初始歡迎畫面 -->
+          <div id="welcome-placeholder" class="h-full flex flex-col items-center justify-center text-center max-w-md mx-auto py-8 px-4">
+            <div class="w-16 h-16 rounded-2xl bg-brand-100 text-brand-700 flex items-center justify-center mb-4 shadow-inner">
+              <i data-lucide="message-square-quote" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-xl font-bold text-stone-800 mb-2">歡迎來到大同辯論社對練室</h3>
+            <p class="text-sm text-stone-600 leading-relaxed mb-5">
+              請在左側設定<strong>辯題</strong>、<strong>雙方立場</strong>與<strong>練習模式</strong>，點擊「開始實戰陪練」。我將依新式奧瑞岡 333 制架構，陪你逐段拆解論證、進行單點質詢攻防，並在賽後提供結構化講評。
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full text-left text-xs">
+              <div class="p-3 rounded-xl bg-white border border-stone-200">
+                <div class="font-bold text-brand-800 mb-1">🎯 嚴守立場與賽制</div>
+                <div class="text-stone-500">每次只進行當前環節，質詢時一次只問一題，貼近真實賽場節奏。</div>
+              </div>
+              <div class="p-3 rounded-xl bg-white border border-stone-200">
+                <div class="font-bold text-brand-800 mb-1">🧭 教練式啟發引導</div>
+                <div class="text-stone-500">主動點出因果跳躍與舉證不足，透過追問引導你自己補齊論點。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 底部輸入與快捷操作區 -->
+        <div id="chat-input-area" class="border-t border-stone-200 bg-white p-3 sm:p-4 space-y-2.5">
+          <!-- 快捷輔助動作列 -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button type="button" id="hint-btn" onclick="requestCoachHint()" disabled class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 disabled:opacity-40 disabled:cursor-not-allowed transition">
+              <i data-lucide="lightbulb" class="w-3.5 h-3.5 text-amber-600"></i>
+              <span>請教練針對我剛才的發言給予即時提示</span>
+            </button>
+
+            <button type="button" id="finish-btn" onclick="finishAndEvaluate()" disabled class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 disabled:opacity-40 disabled:cursor-not-allowed transition">
+              <i data-lucide="award" class="w-3.5 h-3.5"></i>
+              <span>結束練習並產出教練總評</span>
+            </button>
+          </div>
+
+          <!-- 輸入框與送出按鈕 -->
+          <div class="flex items-end gap-2">
+            <textarea id="user-input" rows="2" disabled placeholder="請先於左側設定辯題並點擊「開始實戰陪練」..." onkeydown="handleInputKeydown(event)" class="flex-1 px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 disabled:bg-stone-100 disabled:cursor-not-allowed resize-none leading-relaxed"></textarea>
+            <button id="send-btn" onclick="sendUserMessage()" disabled class="px-4 py-2.5 h-[52px] rounded-xl bg-brand-700 hover:bg-brand-800 disabled:bg-stone-300 text-white font-bold text-sm flex items-center gap-1.5 transition shrink-0">
+              <span>發言</span>
+              <i data-lucide="send" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div class="flex justify-between items-center text-[11px] text-stone-400 px-1">
+            <span>Enter 送出發言・Shift + Enter 換行</span>
+            <span id="turn-indicator">尚未開始對練</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 賽後教練回饋與評分報告區 (結束練習後顯示) -->
+      <div id="report-section" class="hidden bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 bg-brand-900 text-white flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-300">
+              <i data-lucide="clipboard-check" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="text-lg font-bold tracking-wide">大同辯論社｜賽後教練講評與評分報告</h2>
+              <p id="report-subtitle" class="text-xs text-brand-200">依本場實戰攻防紀錄綜合評估</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="copyReportToClipboard()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-white border border-white/20 transition">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>複製戰報</span>
+            </button>
+            <button onclick="backToChat()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-brand-700 hover:bg-brand-600 text-white transition">
+              <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+              <span>返回對話</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="report-content" class="p-5 sm:p-6 space-y-6">
+          <!-- 動態注入評分條與五大講評區塊 -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 右側欄位：計時器與賽制檢核小抄 (桌面版佔 3 欄，行動版為抽屜) -->
+    <aside id="helper-panel" class="hidden lg:flex lg:col-span-3 flex-col gap-4">
+
+      <!-- 1. 辯論實戰計時器 -->
+      <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+        <div class="px-4 py-3 bg-stone-800 text-white flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <i data-lucide="timer" class="w-4 h-4 text-amber-400"></i>
+            <h3 class="font-bold text-sm">賽場節奏計時器</h3>
+          </div>
+          <span id="timer-preset-label" class="text-xs text-stone-300">預設 3 分鐘</span>
+        </div>
+
+        <div class="p-4 space-y-3">
+          <!-- 顯示時間 -->
+          <div id="timer-display-box" class="py-4 px-3 rounded-xl bg-stone-50 border border-stone-200 text-center transition-colors">
+            <div id="timer-display" class="text-4xl font-bold tracking-wider text-stone-800 font-mono">03:00</div>
+            <div id="timer-status-text" class="text-xs text-stone-500 mt-1">準備就緒（剩餘 30 秒將發出提醒）</div>
+          </div>
+
+          <!-- 時間快捷設定 -->
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" onclick="setTimerSeconds(180, '申論 / 質詢 3 分鐘')" class="py-1.5 px-2 rounded-lg text-xs font-medium bg-stone-100 hover:bg-brand-100 hover:text-brand-800 text-stone-700 border border-stone-200 transition">
+              3 分鐘<br><span class="text-[10px] text-stone-400">申論/質詢</span>
+            </button>
+            <button type="button" onclick="setTimerSeconds(120, '結辯 2 分鐘')" class="py-1.5 px-2 rounded-lg text-xs font-medium bg-stone-100 hover:bg-brand-100 hover:text-brand-800 text-stone-700 border border-stone-200 transition">
+              2 分鐘<br><span class="text-[10px] text-stone-400">結辯</span>
+            </button>
+            <button type="button" onclick="setTimerSeconds(60, '思考時間 1 分鐘')" class="py-1.5 px-2 rounded-lg text-xs font-medium bg-stone-100 hover:bg-brand-100 hover:text-brand-800 text-stone-700 border border-stone-200 transition">
+              1 分鐘<br><span class="text-[10px] text-stone-400">思考準備</span>
+            </button>
+          </div>
+
+          <!-- 控制按鈕 -->
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="startTimer()" class="py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold flex items-center justify-center gap-1 transition">
+              <i data-lucide="play" class="w-3.5 h-3.5"></i>開始
+            </button>
+            <button type="button" onclick="pauseTimer()" class="py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center justify-center gap-1 transition">
+              <i data-lucide="pause" class="w-3.5 h-3.5"></i>暫停
+            </button>
+            <button type="button" onclick="resetTimer()" class="py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-700 text-xs font-bold flex items-center justify-center gap-1 transition">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>重設
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. 論點四要素自我檢查表 -->
+      <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-4 space-y-2.5">
+        <div class="flex items-center gap-2 text-brand-900 font-bold text-sm border-b border-stone-100 pb-2">
+          <i data-lucide="check-square" class="w-4 h-4 text-brand-600"></i>
+          <h3>發言前論點檢核小抄</h3>
+        </div>
+        <ul class="space-y-2 text-xs text-stone-600">
+          <li class="flex items-start gap-2">
+            <input type="checkbox" class="mt-0.5 rounded text-brand-600 focus:ring-brand-500">
+            <span><strong class="text-stone-800">主張 (Claim)：</strong>一句話清楚點出你要證明的結論。</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <input type="checkbox" class="mt-0.5 rounded text-brand-600 focus:ring-brand-500">
+            <span><strong class="text-stone-800">理由 (Warrant)：</strong>說明「為什麼」這個主張會成立的因果邏輯。</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <input type="checkbox" class="mt-0.5 rounded text-brand-600 focus:ring-brand-500">
+            <span><strong class="text-stone-800">證據 (Evidence)：</strong>舉出數據、法規、學理或具體案例支撐（勿編造）。</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <input type="checkbox" class="mt-0.5 rounded text-brand-600 focus:ring-brand-500">
+            <span><strong class="text-stone-800">推論 (Impact)：</strong>連結回辯題損益（需要性／根屬性／解決力／損益比）。</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- 3. 新式奧瑞岡 333 制流程一覽 -->
+      <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-4 space-y-2.5">
+        <div class="flex items-center gap-2 text-brand-900 font-bold text-sm border-b border-stone-100 pb-2">
+          <i data-lucide="list-ordered" class="w-4 h-4 text-brand-600"></i>
+          <h3>新式奧瑞岡 333 制流程</h3>
+        </div>
+        <ol class="space-y-1.5 text-xs text-stone-600 list-decimal list-inside">
+          <li><strong>正方一辯申論</strong>（3 分鐘）</li>
+          <li><strong>反方二辯質詢正方一辯</strong>（3 分鐘）</li>
+          <li><strong>反方一辯申論</strong>（3 分鐘）</li>
+          <li><strong>正方三辯質詢反方一辯</strong>（3 分鐘）</li>
+          <li><strong>正方二辯申論</strong>（3 分鐘）</li>
+          <li><strong>反方三辯質詢正方二辯</strong>（3 分鐘）</li>
+          <li><strong>反方二辯申論</strong>（3 分鐘）</li>
+          <li><strong>正方一辯質詢反方二辯</strong>（3 分鐘）</li>
+          <li><strong>正方三辯申論</strong>（3 分鐘）</li>
+          <li><strong>反方一辯質詢正方三辯</strong>（3 分鐘）</li>
+          <li><strong>反方三辯申論</strong>（3 分鐘）</li>
+          <li><strong>正方二辯質詢反方三辯</strong>（3 分鐘）</li>
+          <li class="text-brand-800 font-medium"><strong>反方結辯 → 正方結辯</strong>（各 2~3 分鐘）</li>
+        </ol>
+      </div>
+
+    </aside>
+
+  </main>
+
+  <!-- 行動版輔助工具抽屜遮罩 -->
+  <div id="mobile-drawer-backdrop" onclick="toggleMobileDrawer()" class="fixed inset-0 bg-stone-900/50 z-40 hidden lg:hidden backdrop-blur-xs"></div>
+
+  <!-- 行動版輔助工具抽屜 -->
+  <div id="mobile-drawer" class="fixed inset-y-0 right-0 w-80 max-w-[88vw] bg-paper z-50 shadow-2xl transform translate-x-full transition-transform duration-300 lg:hidden flex flex-col">
+    <div class="px-4 py-3.5 bg-brand-900 text-white flex items-center justify-between">
+      <span class="font-bold text-sm">賽場計時器與檢核小抄</span>
+      <button onclick="toggleMobileDrawer()" class="p-1 rounded-lg hover:bg-brand-800">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+    <div id="mobile-drawer-body" class="p-4 overflow-y-auto space-y-4 flex-1">
+      <!-- 由 JS 同步桌面版輔助內容或共用狀態 -->
+      <div class="bg-white rounded-2xl border border-stone-200 p-4 space-y-3">
+        <div class="text-xs font-bold text-stone-700">賽場節奏計時器</div>
+        <div id="mobile-timer-display-box" class="py-3 px-2 rounded-xl bg-stone-50 border border-stone-200 text-center">
+          <div id="mobile-timer-display" class="text-3xl font-bold text-stone-800 font-mono">03:00</div>
+          <div id="mobile-timer-status" class="text-[11px] text-stone-500 mt-1">準備就緒</div>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" onclick="setTimerSeconds(180, '申論 / 質詢 3 分鐘')" class="py-1.5 rounded-lg text-xs bg-stone-100 border border-stone-200">3 分鐘</button>
+          <button type="button" onclick="setTimerSeconds(120, '結辯 2 分鐘')" class="py-1.5 rounded-lg text-xs bg-stone-100 border border-stone-200">2 分鐘</button>
+          <button type="button" onclick="setTimerSeconds(60, '思考 1 分鐘')" class="py-1.5 rounded-lg text-xs bg-stone-100 border border-stone-200">1 分鐘</button>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" onclick="startTimer()" class="py-2 rounded-xl bg-brand-700 text-white text-xs font-bold">開始</button>
+          <button type="button" onclick="pauseTimer()" class="py-2 rounded-xl bg-amber-500 text-white text-xs font-bold">暫停</button>
+          <button type="button" onclick="resetTimer()" class="py-2 rounded-xl bg-stone-200 text-stone-700 text-xs font-bold">重設</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-stone-200 p-4 space-y-2">
+        <div class="text-xs font-bold text-brand-900">論點四要素檢核</div>
+        <ul class="space-y-1.5 text-xs text-stone-600">
+          <li><strong>1. 主張：</strong>清楚點出要證明的結論。</li>
+          <li><strong>2. 理由：</strong>說明因果成立的邏輯鏈。</li>
+          <li><strong>3. 證據：</strong>數據、案例或學理（勿捏造）。</li>
+          <li><strong>4. 推論：</strong>連結損益比與政策四判準。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gemini API 金鑰設定彈窗 (若環境未注入或社員自備金鑰時使用) -->
+  <div id="api-modal" class="fixed inset-0 bg-stone-900/50 z-50 hidden items-center justify-center p-4 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl border border-stone-200 max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+        <div class="flex items-center gap-2">
+          <i data-lucide="key-round" class="w-5 h-5 text-brand-700"></i>
+          <h3 class="font-bold text-base text-stone-900">AI 教練模型連線設定</h3>
+        </div>
+        <button onclick="closeApiModal()" class="text-stone-400 hover:text-stone-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-stone-600 leading-relaxed">
+        在預覽環境中系統會自動嘗試連線；若將此網頁部署到社團公開空間（如 GitHub Pages）供社員使用，請在此輸入 <strong>Gemini API Key</strong>（金鑰僅暫存於瀏覽器本地記憶體，不會上傳至其他伺服器）。
+      </p>
+      <div>
+        <label for="custom-api-key" class="block text-xs font-bold text-stone-700 mb-1">Gemini API Key（選填）</label>
+        <input type="password" id="custom-api-key" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="clearCustomApiKey()" class="px-3 py-2 rounded-xl text-xs font-medium text-stone-600 hover:bg-stone-100">清除自訂金鑰</button>
+        <button onclick="saveCustomApiKey()" class="px-4 py-2 rounded-xl text-xs font-bold bg-brand-700 hover:bg-brand-800 text-white">儲存並套用</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. 全域狀態與新式奧瑞岡 333 制階段定義
+    // ==========================================
+    const STAGES_333 = [
+      { id: 1, name: "正方一辯申論", activeSide: "正方", roleDesc: "立論與定義架構" },
+      { id: 2, name: "反方二辯質詢正方一辯", activeSide: "反方", roleDesc: "反方質詢 / 正方答辯" },
+      { id: 3, name: "反方一辯申論", activeSide: "反方", roleDesc: "反方立論與反駁" },
+      { id: 4, name: "正方三辯質詢反方一辯", activeSide: "正方", roleDesc: "正方質詢 / 反方答辯" },
+      { id: 5, name: "正方二辯申論", activeSide: "正方", roleDesc: "正方補強與攻防" },
+      { id: 6, name: "反方三辯質詢正方二辯", activeSide: "反方", roleDesc: "反方質詢 / 正方答辯" },
+      { id: 7, name: "反方二辯申論", activeSide: "反方", roleDesc: "反方補強與攻防" },
+      { id: 8, name: "正方一辯質詢反方二辯", activeSide: "正方", roleDesc: "正方質詢 / 反方答辯" },
+      { id: 9, name: "正方三辯申論", activeSide: "正方", roleDesc: "正方三辯攻防延伸" },
+      { id: 10, name: "反方一辯質詢正方三辯", activeSide: "反方", roleDesc: "反方質詢 / 正方答辯" },
+      { id: 11, name: "反方三辯申論", activeSide: "反方", roleDesc: "反方三辯攻防延伸" },
+      { id: 12, name: "正方二辯質詢反方三辯", activeSide: "正方", roleDesc: "正方質詢 / 反方答辯" },
+      { id: 13, name: "反方結辯", activeSide: "反方", roleDesc: "反方總結戰場與損益比較" },
+      { id: 14, name: "正方結辯", activeSide: "正方", roleDesc: "正方總結戰場與損益比較" }
+    ];
+
+    const state = {
+      isActive: false,
+      isGenerating: false,
+      topic: "",
+      userSide: "正方",
+      aiSide: "反方",
+      mode: "完整模擬",
+      singleSkill: "申論訓練",
+      customRules: "",
+      currentStageIndex: 0,
+      chatHistory: [], // 儲存給 Gemini API 的對話歷史 [{ role: 'user'|'model', parts: [{ text }] }]
+      displayLog: [],  // 儲存畫面與匯出用的結構化對話紀錄
+      lastReportData: null,
+      customApiKey: localStorage.getItem("datong_debate_gemini_key") || ""
+    };
+
+    // 初始化 Lucide 圖示與連線狀態
+    window.addEventListener("DOMContentLoaded", () => {
+      lucide.createIcons();
+      updateApiStatusIndicator();
+      if (state.customApiKey) {
+        document.getElementById("custom-api-key").value = state.customApiKey;
+      }
+    });
+
+    // ==========================================
+    // 2. UI 互動與設定控制邏輯
+    // ==========================================
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const colors = {
+        info: "bg-stone-800 text-white border-stone-700",
+        success: "bg-brand-800 text-white border-brand-700",
+        warning: "bg-amber-600 text-white border-amber-500",
+        error: "bg-rose-700 text-white border-rose-600"
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-medium flex items-center justify-between gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(-6px)";
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    function selectTopicPreset(topicText) {
+      document.getElementById("topic-input").value = topicText;
+      showToast("已帶入辯題範本", "info");
+    }
+
+    function syncAiSide() {
+      const userSide = document.getElementById("user-side").value;
+      const aiSelect = document.getElementById("ai-side");
+      aiSelect.value = userSide === "正方" ? "反方" : "正方";
+    }
+
+    function toggleSubMode() {
+      const selectedMode = document.querySelector('input[name="practice-mode"]:checked').value;
+      const singleSelect = document.getElementById("single-skill-type");
+      singleSelect.disabled = selectedMode !== "單項練習";
+    }
+
+    function toggleSetupCollapse() {
+      const body = document.getElementById("setup-form-body");
+      const btn = document.getElementById("collapse-setup-btn");
+      body.classList.toggle("hidden");
+      btn.textContent = body.classList.contains("hidden") ? "展開設定" : "收合";
+    }
+
+    function toggleMobileDrawer() {
+      const drawer = document.getElementById("mobile-drawer");
+      const backdrop = document.getElementById("mobile-drawer-backdrop");
+      const isClosed = drawer.classList.contains("translate-x-full");
+      if (isClosed) {
+        drawer.classList.remove("translate-x-full");
+        backdrop.classList.remove("hidden");
+      } else {
+        drawer.classList.add("translate-x-full");
+        backdrop.classList.add("hidden");
+      }
+    }
+
+    function openApiModal() {
+      const modal = document.getElementById("api-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeApiModal() {
+      const modal = document.getElementById("api-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function saveCustomApiKey() {
+      const val = document.getElementById("custom-api-key").value.trim();
+      state.customApiKey = val;
+      if (val) {
+        localStorage.setItem("datong_debate_gemini_key", val);
+        showToast("已儲存自訂 Gemini API 金鑰", "success");
+      } else {
+        localStorage.removeItem("datong_debate_gemini_key");
+        showToast("已切換為預設環境連線", "info");
+      }
+      updateApiStatusIndicator();
+      closeApiModal();
+    }
+
+    function clearCustomApiKey() {
+      document.getElementById("custom-api-key").value = "";
+      state.customApiKey = "";
+      localStorage.removeItem("datong_debate_gemini_key");
+      updateApiStatusIndicator();
+      showToast("已清除自訂金鑰", "info");
+      closeApiModal();
+    }
+
+    function updateApiStatusIndicator() {
+      const dot = document.getElementById("api-dot");
+      if (state.customApiKey) {
+        dot.className = "w-2 h-2 rounded-full bg-amber-400";
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-500";
+      }
+    }
+
+    // ==========================================
+    // 3. 系統提示詞建構 (大同辯論社 AI 陪練教練核心人設)
+    // ==========================================
+    function buildSystemInstruction() {
+      const stageInfo = state.mode === "完整模擬"
+        ? `目前賽制階段為：【${STAGES_333[state.currentStageIndex].name}】（${STAGES_333[state.currentStageIndex].roleDesc}）。`
+        : state.mode === "單項練習"
+          ? `目前為【單項練習：${state.singleSkill}】。`
+          : `目前為【自由攻防模式】。`;
+
+      return `你是「大同辯論社 AI 陪練教練」，同時兼具台灣高中辯論社指導教練的理性、溫暖與嚴謹。
+請全程使用「繁體中文」與台灣辯論界常用語彙（如：申論、質詢、答辯、結辯、立論、反駁、定義、判準、需要性、根屬性、解決力、損益比、舉證責任、推論跳躍）。
+
+【本次練習設定】
+- 辯題：${state.topic}
+- 社員立場：${state.userSide}
+- 你的立場（AI 教練）：${state.aiSide}
+- 練習模式：${state.mode}
+- ${stageInfo}
+- 特別賽制補充規則：${state.customRules ? state.customRules : "無特別補充，依標準新式奧瑞岡 333 制執行。"}
+
+【核心陪練鐵則 — 務必嚴格遵守】
+1. **立場鎖定**：你必須堅守「${state.aiSide}」立場進行攻防，絕對不可因為社員的反駁而輕易動搖或倒戈。
+2. **單一階段控管**：每次回覆「只進行目前所在階段」的內容，絕對不可一次把整場比賽（例如同時把申論、質詢、結辯）全部演完。
+3. **質詢鐵則（極重要）**：當輪到你進行「質詢」時，**一次只能問一個問題**！問題必須精準、短促、針對社員論證的漏洞或前提提問，問完立刻停下來等社員回答後再繼續追問，禁止一次連發多個問題。
+4. **論點結構標準**：當你提出申論或實質反駁論點時，必須展現清晰結構，包含「主張、理由、證據或例證、推論」，並適時運用政策性辯論視角（需要性、根屬性、解決力、損益比）引導社員思考。
+5. **教練式引導與指正**：
+   - 在維持「${state.aiSide}」對手發言的同時，可在發言末尾加上簡短的【教練小叮嚀】區塊（1~2 句即可），指出社員剛才發言中的論證漏洞、定義不清、因果關係不足或證據不足。
+   - 透過「提問」引導社員自己思考如何修補論點，**不要直接替社員寫完整篇申論或答辯稿**。
+6. **學術誠信與風度**：嚴禁人身攻擊、情緒勒索或虛構假數據。若引用一般常識或推估情況，請明確標示為「推論假設」或「待查證數據」，不捏造不存在的統計數字或法條。`;
+    }
+
+    // ==========================================
+    // 4. Gemini API 呼叫封裝 (含指數退避重試)
+    // ==========================================
+    async function callGeminiAPI(contents, systemInstructionText, useJsonSchema = false) {
+      const apiKey = state.customApiKey || "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const payload = {
+        contents: contents,
+        systemInstruction: {
+          parts: [{ text: systemInstructionText }]
+        }
+      };
+
+      if (useJsonSchema) {
+        payload.generationConfig = {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              scores: {
+                type: "OBJECT",
+                properties: {
+                  argumentCompleteness: { type: "INTEGER", description: "論點完整性 (1-10分)" },
+                  argumentLogic: { type: "INTEGER", description: "論證邏輯 (1-10分)" },
+                  evidenceUsage: { type: "INTEGER", description: "證據與資料運用 (1-10分)" },
+                  crossExamination: { type: "INTEGER", description: "質詢與答辯能力 (1-10分)" },
+                  adaptability: { type: "INTEGER", description: "臨場反應 (1-10分)" },
+                  clarity: { type: "INTEGER", description: "表達清晰度 (1-10分)" }
+                },
+                required: [
+                  "argumentCompleteness",
+                  "argumentLogic",
+                  "evidenceUsage",
+                  "crossExamination",
+                  "adaptability",
+                  "clarity"
+                ]
+              },
+              strengths: {
+                type: "ARRAY",
+                items: { type: "STRING" },
+                description: "表現優點（2-3點具體肯定）"
+              },
+              improvements: {
+                type: "ARRAY",
+                items: { type: "STRING" },
+                description: "需要改善的地方（指出具體邏輯漏洞、舉證或結構問題）"
+              },
+              strongestOpponentAttack: {
+                type: "STRING",
+                description: "對方（AI立場）本場最有力的攻擊點為何，以及為何具有殺傷力"
+              },
+              suggestedArgumentRevision: {
+                type: "STRING",
+                description: "建議修改的論證：挑選社員本場一個弱點論點，提供主張/理由/證據/推論的修改方向與思考提問（引導而不直接代寫全部）"
+              },
+              nextPracticeGoal: {
+                type: "STRING",
+                description: "下一次練習目標（具體可執行的行動建議）"
+              }
+            },
+            required: [
+              "scores",
+              "strengths",
+              "improvements",
+              "strongestOpponentAttack",
+              "suggestedArgumentRevision",
+              "nextPracticeGoal"
+            ]
+          }
+        };
+      }
+
+      const maxRetries = 3;
+      let delay = 1000;
+
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) {
+            const errData = await response.json().catch(() => ({}));
+            const errMsg = errData?.error?.message || `HTTP 錯誤碼 ${response.status}`;
+            if (response.status === 400 || response.status === 403) {
+              throw new Error(`API 驗證失敗（${errMsg}）。若在外部網站開啟，請點擊右上角「連線設定」輸入有效的 Gemini API Key。`);
+            }
+            throw new Error(errMsg);
+          }
+
+          const result = await response.json();
+          const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) {
+            throw new Error("模型未回傳有效內容，請稍後再試。");
+          }
+          return text;
+        } catch (err) {
+          if (attempt === maxRetries || err.message.includes("API 驗證失敗")) {
+            throw err;
+          }
+          await new Promise(res => setTimeout(res, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    // ==========================================
+    // 5. 對練流程控制：開始、推進階段、發送訊息
+    // ==========================================
+    async function startPractice() {
+      const topicVal = document.getElementById("topic-input").value.trim();
+      if (!topicVal) {
+        showToast("請先輸入或選擇一個練習辯題！", "warning");
+        document.getElementById("topic-input").focus();
+        return;
+      }
+
+      state.topic = topicVal;
+      state.userSide = document.getElementById("user-side").value;
+      state.aiSide = document.getElementById("ai-side").value;
+      state.mode = document.querySelector('input[name="practice-mode"]:checked').value;
+      state.singleSkill = document.getElementById("single-skill-type").value;
+      state.customRules = document.getElementById("custom-rules").value.trim();
+      state.currentStageIndex = 0;
+      state.chatHistory = [];
+      state.displayLog = [];
+      state.lastReportData = null;
+      state.isActive = true;
+
+      // UI 狀態切換
+      document.getElementById("welcome-placeholder")?.remove();
+      document.getElementById("chat-messages").innerHTML = "";
+      document.getElementById("report-section").classList.add("hidden");
+      document.getElementById("chat-card").classList.remove("hidden");
+
+      const stageBanner = document.getElementById("stage-banner");
+      stageBanner.classList.remove("hidden");
+      document.getElementById("display-topic").textContent = `辯題：${state.topic}`;
+      document.getElementById("badge-mode").textContent = state.mode === "單項練習" ? `單項練習：${state.singleSkill}` : state.mode;
+      document.getElementById("badge-sides").textContent = `社員：${state.userSide} vs 教練：${state.aiSide}`;
+
+      // 完整模擬進度條顯示控制
+      const trackerWrapper = document.getElementById("stage-tracker-wrapper");
+      const nextStageBtn = document.getElementById("next-stage-btn");
+      if (state.mode === "完整模擬") {
+        trackerWrapper.classList.remove("hidden");
+        nextStageBtn.classList.remove("hidden");
+        updateStageUI();
+      } else {
+        trackerWrapper.classList.add("hidden");
+        nextStageBtn.classList.add("hidden");
+      }
+
+      // 啟用輸入與控制按鈕
+      setControlsEnabled(true);
+      document.getElementById("export-btn").disabled = false;
+      document.getElementById("turn-indicator").textContent = `你的立場：${state.userSide}`;
+
+      // 行動裝置自動收合設定區以便專注對話
+      if (window.innerWidth < 1024) {
+        const body = document.getElementById("setup-form-body");
+        const btn = document.getElementById("collapse-setup-btn");
+        if (!body.classList.contains("hidden")) {
+          body.classList.add("hidden");
+          btn.textContent = "展開設定";
+        }
+      }
+
+      // 觸發教練開場引導
+      await triggerCoachOpening();
+    }
+
+    function updateStageUI() {
+      const stage = STAGES_333[state.currentStageIndex];
+      document.getElementById("current-stage-name").textContent = `${stage.id}. ${stage.name}（${stage.roleDesc}）`;
+      document.getElementById("stage-counter").textContent = `${stage.id} / ${STAGES_333.length}`;
+      const percent = ((state.currentStageIndex + 1) / STAGES_333.length) * 100;
+      document.getElementById("stage-progress-bar").style.width = `${percent}%`;
+    }
+
+    async function triggerCoachOpening() {
+      let openingPrompt = "";
+      if (state.mode === "完整模擬") {
+        const firstStage = STAGES_333[0]; // 正方一辯申論
+        if (state.aiSide === "正方") {
+          openingPrompt = `對練現在正式開始！目前是第 1 階段【${firstStage.name}】，由你（${state.aiSide}）先進行一辯申論（請控制篇幅精煉、包含定義、判準與 2 個核心論點，展現主張/理由/證據/推論），申論結束後請社員（${state.userSide}）準備進入下一階段進行質詢。`;
+        } else {
+          openingPrompt = `對練現在正式開始！目前是第 1 階段【${firstStage.name}】，由社員（${state.userSide}）先進行一辯申論。請你以大同辯論社 AI 陪練教練身分簡短開場（2-3句話），確認辯題與雙方立場，並請社員開始發表正方一辯申論（提醒需包含定義與主張、理由、證據、推論）。`;
+        }
+      } else if (state.mode === "單項練習") {
+        openingPrompt = `對練現在正式開始！本次為【單項練習：${state.singleSkill}】，社員立場為「${state.userSide}」，你的立場為「${state.aiSide}」。請你以教練身分簡短開場並直接設定情境（若為質詢或答辯訓練，可直接出題或請社員先發球），一次只進行一個回合。`;
+      } else {
+        openingPrompt = `對練現在正式開始！本次為【自由攻防模式】，社員立場為「${state.userSide}」，你的立場為「${state.aiSide}」。請簡短開場，並請社員先提出第一個核心主張與論證，或是由你先拋出一個關鍵爭點交鋒（若你先攻，請保持精簡）。`;
+      }
+
+      state.chatHistory.push({ role: "user", parts: [{ text: openingPrompt }] });
+      await fetchAndRenderCoachReply(true);
+    }
+
+    async function advanceStage() {
+      if (state.isGenerating) return;
+      if (state.currentStageIndex >= STAGES_333.length - 1) {
+        showToast("目前已是最後一階段（正方結辯），可點擊「結束練習並產出教練總評」！", "info");
+        return;
+      }
+
+      state.currentStageIndex++;
+      updateStageUI();
+      const stage = STAGES_333[state.currentStageIndex];
+
+      appendSystemDivider(`切換至第 ${stage.id} 階段：${stage.name}（${stage.roleDesc}）`);
+
+      const transitionPrompt = `【賽制階段切換通知】現在進入第 ${stage.id} 階段：【${stage.name}】（${stage.roleDesc}）。
+社員立場為「${state.userSide}」，你的立場為「${state.aiSide}」。
+請根據新式奧瑞岡 333 制規則，判斷本階段是由你發言（申論/結辯/提出第一個質詢問題）還是引導社員發言，並嚴格遵守「一次只進行目前階段、質詢一次只問一題」。`;
+
+      state.chatHistory.push({ role: "user", parts: [{ text: transitionPrompt }] });
+      await fetchAndRenderCoachReply(true);
+    }
+
+    async function sendUserMessage() {
+      if (!state.isActive || state.isGenerating) return;
+      const inputEl = document.getElementById("user-input");
+      const text = inputEl.value.trim();
+      if (!text) return;
+
+      inputEl.value = "";
+      const stageTag = state.mode === "完整模擬"
+        ? STAGES_333[state.currentStageIndex].name
+        : state.mode === "單項練習" ? state.singleSkill : "自由攻防";
+
+      appendMessageBubble("user", text, stageTag);
+      state.displayLog.push({
+        sender: `社員（${state.userSide}）`,
+        stage: stageTag,
+        text: text,
+        time: new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" })
+      });
+
+      state.chatHistory.push({ role: "user", parts: [{ text: text }] });
+      await fetchAndRenderCoachReply(false);
+    }
+
+    async function requestCoachHint() {
+      if (!state.isActive || state.isGenerating) return;
+      if (state.displayLog.filter(m => m.sender.startsWith("社員")).length === 0) {
+        showToast("請先發表至少一段論點或回答，教練才能針對你的發言給提示喔！", "warning");
+        return;
+      }
+
+      const hintPrompt = `【教練暫停指導請求】請暫時跳出對手角色，以「大同辯論社指導教練」的身分，針對社員剛才的發言給予「即時提示」（約 100~150 字）：
+1. 點出目前發言中最值得肯定的地方，或最容易被對方抓到的漏洞。
+2. 給予下一步的思考方向提示（例如：該補什麼證據、如何定義名詞、或質詢該往哪個前提追問），但不要直接代寫完整講稿。`;
+
+      appendSystemDivider("社員請求教練即時提示");
+      state.chatHistory.push({ role: "user", parts: [{ text: hintPrompt }] });
+      await fetchAndRenderCoachReply(false, true);
+    }
+
+    async function fetchAndRenderCoachReply(isSystemTrigger = false, isHintMode = false) {
+      state.isGenerating = true;
+      setControlsEnabled(false);
+      const typingId = appendTypingIndicator();
+
+      try {
+        const replyText = await callGeminiAPI(state.chatHistory, buildSystemInstruction(), false);
+        removeTypingIndicator(typingId);
+
+        state.chatHistory.push({ role: "model", parts: [{ text: replyText }] });
+
+        const stageTag = isHintMode
+          ? "教練即時提示"
+          : state.mode === "完整模擬"
+            ? STAGES_333[state.currentStageIndex].name
+            : state.mode === "單項練習" ? state.singleSkill : "自由攻防";
+
+        appendMessageBubble("ai", replyText, stageTag, isHintMode);
+        state.displayLog.push({
+          sender: isHintMode ? "大同辯論社教練（提示）" : `AI 教練（${state.aiSide}）`,
+          stage: stageTag,
+          text: replyText,
+          time: new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" })
+        });
+      } catch (error) {
+        removeTypingIndicator(typingId);
+        // 若失敗則移除剛才塞入的 user 訊息以免歷史紀錄錯亂
+        state.chatHistory.pop();
+        showToast(error.message || "連線發生異常，請重試", "error");
+        appendSystemDivider(`⚠️ 連線提示：${error.message}`);
+      } finally {
+        state.isGenerating = false;
+        setControlsEnabled(true);
+        document.getElementById("user-input").focus();
+      }
+    }
+
+    function handleInputKeydown(e) {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendUserMessage();
+      }
+    }
+
+    function setControlsEnabled(enabled) {
+      document.getElementById("user-input").disabled = !enabled;
+      document.getElementById("send-btn").disabled = !enabled;
+      document.getElementById("hint-btn").disabled = !enabled;
+      document.getElementById("finish-btn").disabled = !enabled;
+      const nextBtn = document.getElementById("next-stage-btn");
+      if (nextBtn) nextBtn.disabled = !enabled;
+    }
+
+    // ==========================================
+    // 6. 對話訊息氣泡渲染
+    // ==========================================
+    function appendMessageBubble(role, rawText, stageTag, isHint = false) {
+      const container = document.getElementById("chat-messages");
+      const wrapper = document.createElement("div");
+      const timeStr = new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" });
+
+      if (role === "user") {
+        wrapper.className = "flex flex-col items-end space-y-1";
+        wrapper.innerHTML = `
+          <div class="flex items-center gap-2 text-xs text-stone-500 px-1">
+            <span>${timeStr}</span>
+            <span class="px-2 py-0.5 rounded-md bg-stone-200/80 text-stone-700 font-medium">${stageTag}</span>
+            <span class="font-bold text-brand-800">社員（${state.userSide}）</span>
+          </div>
+          <div class="max-w-[88%] sm:max-w-[80%] rounded-2xl rounded-tr-xs bg-brand-700 text-white px-4 py-3 shadow-xs text-sm leading-relaxed whitespace-pre-wrap">${escapeHtml(rawText)}</div>
+        `;
+      } else {
+        const badgeStyle = isHint
+          ? "bg-amber-100 text-amber-900 border border-amber-300"
+          : "bg-brand-100 text-brand-900 border border-brand-200";
+        const cardStyle = isHint
+          ? "bg-amber-50/90 border-amber-200"
+          : "bg-white border-stone-200";
+        const speakerLabel = isHint ? "教練即時提示" : `AI 教練（${state.aiSide}）`;
+
+        wrapper.className = "flex flex-col items-start space-y-1";
+        wrapper.innerHTML = `
+          <div class="flex items-center gap-2 text-xs text-stone-500 px-1">
+            <span class="font-bold text-stone-800">${speakerLabel}</span>
+            <span class="px-2 py-0.5 rounded-md font-medium ${badgeStyle}">${stageTag}</span>
+            <span>${timeStr}</span>
+          </div>
+          <div class="max-w-[92%] sm:max-w-[85%] rounded-2xl rounded-tl-xs border px-4 py-3.5 shadow-xs text-sm text-stone-800 prose-debate ${cardStyle}">
+            ${marked.parse(rawText)}
+          </div>
+        `;
+      }
+
+      container.appendChild(wrapper);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function appendSystemDivider(text) {
+      const container = document.getElementById("chat-messages");
+      const div = document.createElement("div");
+      div.className = "flex items-center justify-center my-2";
+      div.innerHTML = `
+        <span class="px-3 py-1 rounded-full bg-stone-200/70 text-stone-600 text-xs font-medium">
+          ${escapeHtml(text)}
+        </span>
+      `;
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function appendTypingIndicator() {
+      const container = document.getElementById("chat-messages");
+      const id = "typing-" + Date.now();
+      const div = document.createElement("div");
+      div.id = id;
+      div.className = "flex items-center gap-2 text-xs text-stone-500 py-2 px-1";
+      div.innerHTML = `
+        <div class="px-3.5 py-2.5 rounded-2xl bg-white border border-stone-200 shadow-xs flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-brand-600 typing-dot"></span>
+          <span class="w-2 h-2 rounded-full bg-brand-600 typing-dot"></span>
+          <span class="w-2 h-2 rounded-full bg-brand-600 typing-dot"></span>
+          <span class="ml-1.5 text-stone-500">教練正在整理論點與攻防邏輯...</span>
+        </div>
+      `;
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+      return id;
+    }
+
+    function removeTypingIndicator(id) {
+      document.getElementById(id)?.remove();
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // ==========================================
+    // 7. 賽後教練回饋與 6 維度評分報告生成
+    // ==========================================
+    async function finishAndEvaluate() {
+      if (state.isGenerating) return;
+      const userTurns = state.displayLog.filter(item => item.sender.startsWith("社員"));
+      if (userTurns.length === 0) {
+        showToast("你尚未發表任何內容，請先進行至少一回合攻防再產出總評！", "warning");
+        return;
+      }
+
+      state.isGenerating = true;
+      setControlsEnabled(false);
+      showToast("教練正在整理整場戰況並撰寫 6 維度評分報告...", "info");
+
+      const transcriptText = state.displayLog
+        .map(m => `[${m.stage}] ${m.sender}：\n${m.text}`)
+        .join("\n\n---\n\n");
+
+      const evalSystemPrompt = `你是「大同辯論社 AI 陪練教練」。請根據以下這場新式奧瑞岡 333 制辯論練習的完整對話紀錄，對「社員（${state.userSide}）」的表現進行客觀、專業且具啟發性的賽後講評。
+請嚴格依照指定的 JSON 格式輸出：
+- 6 項分數均為 1 到 10 的整數（10 為全國賽頂尖水準，6-7 為社團練習穩健水準，若某環節尚未充分展現請依實際表現給分）。
+- 「建議修改的論證」請挑選社員在對話中實際提出的一個論點，點出邏輯或舉證缺口，並用「主張／理由／證據／推論」架構提供修改方向與思考提示（引導社員自己思考，不要直接幫他寫完所有講稿）。`;
+
+      const evalUserPrompt = `【練習資訊】
+辯題：${state.topic}
+社員立場：${state.userSide}
+AI 教練立場：${state.aiSide}
+練習模式：${state.mode}
+
+【完整對話紀錄】
+${transcriptText}`;
+
+      try {
+        const jsonText = await callGeminiAPI(
+          [{ role: "user", parts: [{ text: evalUserPrompt }] }],
+          evalSystemPrompt,
+          true
+        );
+        const reportData = JSON.parse(jsonText);
+        state.lastReportData = reportData;
+        renderEvaluationReport(reportData);
+        showToast("賽後教練講評報告已產出！", "success");
+      } catch (error) {
+        showToast(`產出總評失敗：${error.message}`, "error");
+        setControlsEnabled(true);
+      } finally {
+        state.isGenerating = false;
+      }
+    }
+
+    function renderEvaluationReport(data) {
+      const reportSection = document.getElementById("report-section");
+      const chatCard = document.getElementById("chat-card");
+      const contentEl = document.getElementById("report-content");
+
+      document.getElementById("report-subtitle").textContent =
+        `辯題：${state.topic}｜社員立場：${state.userSide}｜模式：${state.mode}`;
+
+      const scoreItems = [
+        { label: "1. 論點完整性", value: data.scores.argumentCompleteness, desc: "主張、理由、證據、推論四要素是否齊備" },
+        { label: "2. 論證邏輯", value: data.scores.argumentLogic, desc: "因果推導是否嚴謹、有無前提跳躍" },
+        { label: "3. 證據與資料運用", value: data.scores.evidenceUsage, desc: "例證與數據是否貼題且具說服力" },
+        { label: "4. 質詢與答辯能力", value: data.scores.crossExamination, desc: "提問是否精準、答辯是否切中要害" },
+        { label: "5. 臨場反應", value: data.scores.adaptability, desc: "面對對方攻勢能否即時拆解與回應" },
+        { label: "6. 表達清晰度", value: data.scores.clarity, desc: "語意組織、條理層次與溝通精準度" }
+      ];
+
+      const avgScore = (
+        scoreItems.reduce((sum, item) => sum + item.value, 0) / scoreItems.length
+      ).toFixed(1);
+
+      const scoresHtml = scoreItems.map(item => {
+        const pct = Math.min(100, Math.max(10, item.value * 10));
+        const barColor = item.value >= 8 ? "bg-brand-600" : item.value >= 6 ? "bg-amber-500" : "bg-rose-500";
+        return `
+          <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200/80 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm text-stone-800">${item.label}</span>
+              <span class="font-bold text-base text-brand-800">${item.value} <span class="text-xs font-normal text-stone-400">/ 10</span></span>
+            </div>
+            <div class="w-full h-2 bg-stone-200 rounded-full overflow-hidden">
+              <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+            <p class="text-xs text-stone-500">${item.desc}</p>
+          </div>
+        `;
+      }).join("");
+
+      const strengthsList = data.strengths.map(s => `<li class="leading-relaxed">${escapeHtml(s)}</li>`).join("");
+      const improvementsList = data.improvements.map(i => `<li class="leading-relaxed">${escapeHtml(i)}</li>`).join("");
+
+      contentEl.innerHTML = `
+        <!-- 綜合均分與六大維度分數條 -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between border-b border-stone-100 pb-2">
+            <h3 class="font-bold text-base text-stone-900 flex items-center gap-2">
+              <i data-lucide="bar-chart-3" class="w-4 h-4 text-brand-700"></i>
+              六大核心能力評分（1–10 分）
+            </h3>
+            <div class="px-3 py-1 rounded-xl bg-brand-50 border border-brand-200 text-xs font-bold text-brand-900">
+              本場平均得分：<span class="text-base text-brand-700">${avgScore}</span> 分
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${scoresHtml}
+          </div>
+        </div>
+
+        <!-- 五大講評區塊 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- 1. 表現優點 -->
+          <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200 space-y-2">
+            <h4 class="font-bold text-sm text-emerald-900 flex items-center gap-1.5">
+              <i data-lucide="thumbs-up" class="w-4 h-4 text-emerald-600"></i>
+              一、表現優點
+            </h4>
+            <ul class="list-disc list-inside text-xs sm:text-sm text-stone-700 space-y-1.5">
+              ${strengthsList}
+            </ul>
+          </div>
+
+          <!-- 2. 需要改善的地方 -->
+          <div class="p-4 rounded-2xl bg-amber-50/60 border border-amber-200 space-y-2">
+            <h4 class="font-bold text-sm text-amber-900 flex items-center gap-1.5">
+              <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600"></i>
+              二、需要改善的地方
+            </h4>
+            <ul class="list-disc list-inside text-xs sm:text-sm text-stone-700 space-y-1.5">
+              ${improvementsList}
+            </ul>
+          </div>
+        </div>
+
+        <!-- 3. 對方最有力的攻擊 -->
+        <div class="p-4 rounded-2xl bg-rose-50/60 border border-rose-200 space-y-1.5">
+          <h4 class="font-bold text-sm text-rose-900 flex items-center gap-1.5">
+            <i data-lucide="swords" class="w-4 h-4 text-rose-600"></i>
+            三、對方（${state.aiSide}）最有力的攻擊點
+          </h4>
+          <p class="text-xs sm:text-sm text-stone-700 leading-relaxed">${escapeHtml(data.strongestOpponentAttack)}</p>
+        </div>
+
+        <!-- 4. 建議修改的論證（結構引導） -->
+        <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-2">
+          <h4 class="font-bold text-sm text-brand-900 flex items-center gap-1.5">
+            <i data-lucide="compass" class="w-4 h-4 text-brand-700"></i>
+            四、建議修改的論證（結構引導）
+          </h4>
+          <div class="text-xs sm:text-sm text-stone-700 prose-debate">
+            ${marked.parse(data.suggestedArgumentRevision)}
+          </div>
+        </div>
+
+        <!-- 5. 下一次練習目標 -->
+        <div class="p-4 rounded-2xl bg-brand-50 border border-brand-200 flex items-start gap-3">
+          <div class="w-8 h-8 rounded-xl bg-brand-700 text-white flex items-center justify-center shrink-0 mt-0.5">
+            <i data-lucide="target" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h4 class="font-bold text-sm text-brand-900 mb-1">五、下一次練習目標</h4>
+            <p class="text-xs sm:text-sm text-brand-800 leading-relaxed">${escapeHtml(data.nextPracticeGoal)}</p>
+          </div>
+        </div>
+      `;
+
+      chatCard.classList.add("hidden");
+      reportSection.classList.remove("hidden");
+      lucide.createIcons();
+      reportSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function backToChat() {
+      document.getElementById("report-section").classList.add("hidden");
+      document.getElementById("chat-card").classList.remove("hidden");
+      setControlsEnabled(true);
+    }
+
+    function resetPractice() {
+      pauseTimer();
+      resetTimer();
+      state.isActive = false;
+      state.isGenerating = false;
+      state.chatHistory = [];
+      state.displayLog = [];
+      state.lastReportData = null;
+
+      document.getElementById("stage-banner").classList.add("hidden");
+      document.getElementById("report-section").classList.add("hidden");
+      document.getElementById("chat-card").classList.remove("hidden");
+      document.getElementById("export-btn").disabled = true;
+      setControlsEnabled(false);
+      document.getElementById("turn-indicator").textContent = "尚未開始對練";
+
+      // 展開設定面板
+      const body = document.getElementById("setup-form-body");
+      const btn = document.getElementById("collapse-setup-btn");
+      body.classList.remove("hidden");
+      btn.textContent = "收合";
+
+      document.getElementById("chat-messages").innerHTML = `
+        <div id="welcome-placeholder" class="h-full flex flex-col items-center justify-center text-center max-w-md mx-auto py-8 px-4">
+          <div class="w-16 h-16 rounded-2xl bg-brand-100 text-brand-700 flex items-center justify-center mb-4 shadow-inner">
+            <i data-lucide="message-square-quote" class="w-8 h-8"></i>
+          </div>
+          <h3 class="text-xl font-bold text-stone-800 mb-2">已重設對練室</h3>
+          <p class="text-sm text-stone-600 leading-relaxed">
+            請重新確認左側的辯題、立場與練習模式，點擊「開始實戰陪練」即可展開新一輪訓練。
+          </p>
+        </div>
+      `;
+      lucide.createIcons();
+      showToast("已重設練習設定", "info");
+    }
+
+    // ==========================================
+    // 8. 匯出訓練紀錄 (.txt) 與複製戰報
+    // ==========================================
+    function generateFormattedTranscript() {
+      let lines = [
+        "==========================================",
+        "大同辯論社 AI 陪練教練｜新式奧瑞岡 333 制訓練紀錄",
+        "==========================================",
+        `日期時間：${new Date().toLocaleString("zh-TW")}`,
+        `練習辯題：${state.topic}`,
+        `雙方立場：社員（${state.userSide}） vs AI 教練（${state.aiSide}）`,
+        `練習模式：${state.mode === "單項練習" ? `單項練習（${state.singleSkill}）` : state.mode}`,
+        state.customRules ? `補充規則：${state.customRules}` : "",
+        "------------------------------------------",
+        "【實戰攻防對話紀錄】",
+        ""
+      ].filter(Boolean);
+
+      state.displayLog.forEach(item => {
+        lines.push(`[${item.time}] [${item.stage}] ${item.sender}：`);
+        lines.push(item.text);
+        lines.push("");
+      });
+
+      if (state.lastReportData) {
+        const r = state.lastReportData;
+        lines.push("==========================================");
+        lines.push("【賽後教練評分與講評報告】");
+        lines.push(`1. 論點完整性：${r.scores.argumentCompleteness} / 10`);
+        lines.push(`2. 論證邏輯：${r.scores.argumentLogic} / 10`);
+        lines.push(`3. 證據與資料運用：${r.scores.evidenceUsage} / 10`);
+        lines.push(`4. 質詢與答辯能力：${r.scores.crossExamination} / 10`);
+        lines.push(`5. 臨場反應：${r.scores.adaptability} / 10`);
+        lines.push(`6. 表達清晰度：${r.scores.clarity} / 10`);
+        lines.push("");
+        lines.push("■ 表現優點：");
+        r.strengths.forEach(s => lines.push(`  - ${s}`));
+        lines.push("");
+        lines.push("■ 需要改善的地方：");
+        r.improvements.forEach(i => lines.push(`  - ${i}`));
+        lines.push("");
+        lines.push("■ 對方最有力的攻擊：");
+        lines.push(`  ${r.strongestOpponentAttack}`);
+        lines.push("");
+        lines.push("■ 建議修改的論證：");
+        lines.push(`  ${r.suggestedArgumentRevision}`);
+        lines.push("");
+        lines.push("■ 下一次練習目標：");
+        lines.push(`  ${r.nextPracticeGoal}`);
+      }
+
+      return lines.join("\n");
+    }
+
+    function exportSession() {
+      if (state.displayLog.length === 0) {
+        showToast("目前尚無對話紀錄可匯出", "warning");
+        return;
+      }
+      const content = generateFormattedTranscript();
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `大同辯論社對練紀錄_${new Date().toISOString().slice(0, 10)}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("已下載完整訓練紀錄 (.txt)", "success");
+    }
+
+    function copyReportToClipboard() {
+      const content = generateFormattedTranscript();
+      const tempTextarea = document.createElement("textarea");
+      tempTextarea.value = content;
+      document.body.appendChild(tempTextarea);
+      tempTextarea.select();
+      try {
+        document.execCommand("copy");
+        showToast("已複製完整戰報與講評至剪貼簿！", "success");
+      } catch (err) {
+        showToast("複製失敗，請改用右上角「匯出紀錄」下載檔案", "error");
+      }
+      document.body.removeChild(tempTextarea);
+    }
+
+    // ==========================================
+    // 9. 辯論實戰計時器邏輯 (桌面與行動版同步)
+    // ==========================================
+    let timerDefaultSec = 180;
+    let timerRemainingSec = 180;
+    let timerInterval = null;
+
+    function formatSeconds(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, "0");
+      const s = (sec % 60).toString().padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function renderTimerDisplays() {
+      const formatted = formatSeconds(timerRemainingSec);
+      const desktopDisplay = document.getElementById("timer-display");
+      const mobileDisplay = document.getElementById("mobile-timer-display");
+      const desktopBox = document.getElementById("timer-display-box");
+      const mobileBox = document.getElementById("mobile-timer-display-box");
+      const desktopStatus = document.getElementById("timer-status-text");
+      const mobileStatus = document.getElementById("mobile-timer-status");
+
+      if (desktopDisplay) desktopDisplay.textContent = formatted;
+      if (mobileDisplay) mobileDisplay.textContent = formatted;
+
+      const isUrgent = timerRemainingSec > 0 && timerRemainingSec <= 30 && timerInterval !== null;
+      const isTimeUp = timerRemainingSec === 0;
+
+      [desktopBox, mobileBox].forEach(box => {
+        if (!box) return;
+        box.classList.remove("timer-urgent", "bg-rose-100", "border-rose-400");
+        if (isUrgent) {
+          box.classList.add("timer-urgent");
+        } else if (isTimeUp) {
+          box.classList.add("bg-rose-100", "border-rose-400");
+        }
+      });
+
+      const statusMsg = isTimeUp
+        ? "時間到！請做最後一句總結"
+        : isUrgent
+          ? "⚠️ 剩餘不足 30 秒，準備收尾！"
+          : timerInterval
+            ? "計時進行中..."
+            : "已暫停 / 準備就緒";
+
+      if (desktopStatus) desktopStatus.textContent = statusMsg;
+      if (mobileStatus) mobileStatus.textContent = statusMsg;
+    }
+
+    function setTimerSeconds(sec, label) {
+      pauseTimer();
+      timerDefaultSec = sec;
+      timerRemainingSec = sec;
+      const presetLabel = document.getElementById("timer-preset-label");
+      if (presetLabel) presetLabel.textContent = label;
+      renderTimerDisplays();
+    }
+
+    function startTimer() {
+      if (timerInterval) return;
+      if (timerRemainingSec <= 0) {
+        timerRemainingSec = timerDefaultSec;
+      }
+      timerInterval = setInterval(() => {
+        if (timerRemainingSec > 0) {
+          timerRemainingSec--;
+          renderTimerDisplays();
+          if (timerRemainingSec === 30) {
+            showToast("計時提醒：剩餘 30 秒！", "warning");
+          } else if (timerRemainingSec === 0) {
+            pauseTimer();
+            showToast("計時時間到！", "error");
+          }
+        }
+      }, 1000);
+      renderTimerDisplays();
+    }
+
+    function pauseTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        renderTimerDisplays();
+      }
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      timerRemainingSec = timerDefaultSec;
+      renderTimerDisplays();
+    }
+  </script>
+</body>
+</html>
